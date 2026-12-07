@@ -8,14 +8,15 @@ import findBestMatch from "./utils/bestAnswer.js";
 import cors from "cors"
 import { createWorker } from "tesseract.js";
 import { currentChatHistory } from "./utils/currentChats.js";
-import { closestAnswersForSystemInfo } from "./utils/systemInfoAnswers.js";
+import { closestAnswersForsystemGeneralInfo } from "./utils/systemInfoAnswers.js";
 import { generateAiResponse } from "./utils/generateResponseContent.js";
 import { createMessage } from "./utils/createNewMessage.js";
-import { searchKnowledgeBase } from "./utils/searchKnowledgeBase.js";
+import { searchSystemErrorMessages } from "./utils/searchSystemErrorMessages.js";
 import { createNewConversation } from "./utils/newConversation.js";
 import { getDetailedDataForQuestion } from "./utils/detailedData.js";
 import {Server} from "socket.io";
 import http from "http";
+import { callErrorMessages } from "./mcp/tools/callErrorMessages.js"
 
 // routes
 
@@ -96,23 +97,25 @@ let cleanAnswer;
 
     createMessage(conversation_id, 'user', question)    
       
-    //  const tasnifCodes = findBestMatch(question, tasnifJson)
-     const paymentCodes = findBestMatch(question, codes)
+     const locationAndTasnifCodes = findBestMatch(question, codes)
+     const callResult = await callErrorMessages(question)
+     callErrorMessages(question).then(data => console.log("CALL TOOL RESULT OF ERRORS : ",data))
 
   const sources = {
-    relevantInfo: searchKnowledgeBase(question),  // Array of error objects
-    systemInfoAnswers: closestAnswersForSystemInfo(question),  // Array of system process objects  
-    possibleCodeAnswer :  paymentCodes,
+    // errorMessages: searchSystemErrorMessages(question),  // Array of error objects
+    errorMessages : await callErrorMessages(question),
+    systemInfoAnswers: closestAnswersForsystemGeneralInfo(question),  // Array of system process objects  
+    locAndTasCodes :  locationAndTasnifCodes,
     conversation : currentChatHistory(conversation_id), 
     knowledgeBase : await getDetailedDataForQuestion()
   };
-
       const aiResponse = 
       await generateAiResponse(question,selectedLang,
-        sources.relevantInfo,
+        sources.errorMessages,
         sources.systemInfoAnswers, 
-        sources.possibleCodeAnswer,
-      sources.conversation)
+        // sources.locAndTasCodes,
+        // sources.conversation
+    )
 
 // 
      cleanAnswer = aiResponse
@@ -122,9 +125,9 @@ let cleanAnswer;
 
      if(cleanAnswer === null || cleanAnswer === undefined){
          cleanAnswer = await generateAiResponse(question,selectedLang,
-          sources.relevantInfo,
+          sources.errorMessages,
           sources.systemInfoAnswers, 
-          sources.possibleCodeAnswer,
+          sources.locAndTasCodes,
           sources.conversation)
      }
 

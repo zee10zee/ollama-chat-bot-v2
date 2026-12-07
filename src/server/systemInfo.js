@@ -1,4 +1,4 @@
-export const systemInfo = [
+export const systemGeneralInfo = [
   {
     "type": "system_process",
     "id": "EMP_SCORES_001",
@@ -460,7 +460,7 @@ export const systemInfo = [
   {
     "type": "system_process",
     "id": "BANK_ACCOUNT_001",
-    "title_dari": "اصابه بانکی (حساب بانکی)",
+    "title_dari": " (حساب بانکی)",
     "title_english": "Bank Account Management",
     "category": "banking",
     "sub_category": "account_management",
@@ -559,7 +559,7 @@ export const systemInfo = [
     "key_points": [
       "از منوی عمومی/ادمین قابل دسترسی است",
       "برای ایجاد کودهای تصنیف جدید",
-      "مخصوص امان اداره",
+      "مخصوص همان اداره",
       "قابل استفاده در امتیازات کارکن"
     ],
     "search_types": [

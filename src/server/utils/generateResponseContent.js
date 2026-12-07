@@ -1,11 +1,11 @@
 
 import { useAiWith } from "./seachAi.js"
 
-let currentModel = process.env.GEMINI_MODEL || process.env.OPENROUTER_MODEL || 'ofOllamaONE'
+let currentModel = "nvidia/nemotron-3-ultra-550b-a55b:free"
 
 const generateResponseContent = 
-(question,relevantInfo,systemInfoAnswers,
-  possibleCodeAnswer,conversation, askedLang)=>{
+(question,errorMesssagesJson,systemInfoAnswers,
+  loc_tas_codes,conversation, askedLang)=>{
 return `You are a payroll system expert for Ministry of Finance.
 
 USER QUESTION: "${question}"
@@ -13,14 +13,14 @@ USER QUESTION: "${question}"
 ANSWER STRICTLY BASED ON THESE INFORMATIONS WITH NO SELF INFO: in this ${askedLang} language.
 
 1. ERROR/ISSUE:
-${JSON.stringify(relevantInfo, null, 2)}
+${JSON.stringify(errorMesssagesJson, null, 2)}
 
 2. SYSTEM/MENU DATABASE:
 ${JSON.stringify(systemInfoAnswers, null, 2)}
 
 3. CODE/LOCATION DATABASE (for codes, tasneef, districts, provinces): if three options check the question and the choose the best possible one otherwise say not found 
    
-${JSON.stringify(possibleCodeAnswer, null, 2)}
+${JSON.stringify(loc_tas_codes, null, 2)}
 
 4: PREVOUS CHAT HISTORY: ${JSON.stringify(conversation, null, 2)}
 
@@ -29,7 +29,7 @@ INSTRUCTIONS:
 1. CLASSIFY the question type:
    - Type A: Error/Problem (e.g., "چرا معاش دانلود نمیشه؟", "error during save")
    - Type B: System Navigation (e.g., "کجا امتیازات کارکن است؟", "where to create department")
-   - Type C: Codes/Locations (e.g., "کود دوشی چیست؟", "tasneef code for civilian")
+   - Type C: Codes/Locations (e.g., "کود دوشی چیست؟", "tasneef code for Dushi district")
    - Type D: General/Other
 
 3. SEARCH CRITERIA:
@@ -45,20 +45,24 @@ NOW ANSWER:`
 
 
 
-export const generateAiResponse = async(question, askedLang, 
-  relevantInfo, 
-  systemInfoAnswers, 
-  possibleCodeAnswer,
-  conversation)=>{
+export const generateAiResponse = async(
+  question, 
+  askedLang, 
+  conversation,
+  errorMesssagesJson, 
+  // systemInfoAnswers, 
+  // loc_tas_codes,
+)=>{
 
     const content = 
     generateResponseContent(
       question, 
-      relevantInfo,
-      systemInfoAnswers,
-      possibleCodeAnswer,
       conversation,
-      askedLang )
+      errorMesssagesJson,
+      askedLang 
+      // systemInfoAnswers,
+      // loc_tas_codes,
+    )
     
     try{
       const result = await useAiWith(currentModel, 'user', content)

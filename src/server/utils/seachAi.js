@@ -1,24 +1,40 @@
+import { openrouter } from "./openRouterConfig.js";
 
-import { client } from "./openRouterConfig.js";
 
  export const useAiWith = async(model,role, content)=> {
-  const completion = await client.chat.completions.create({
+ const stream = await openrouter.chat.send({
+  chatRequest: {
     model: model,
     messages: [
       {
         role: role,
-        content: content,
-      },
+        content: content
+      }
     ],
-  });
+    stream: true
+  }
+});
 
-   console.log(completion.choices, ' choices', completion.usage, 'usage', completion.service_tier, ' service tier')
-   const answer = completion?.choices?.[0]?.message?.content;
+   let response = "";
+for await (const chunk of stream) {
+  const content = chunk.choices[0]?.delta?.content;
+  if (content) {
+    response += content;
+    process.stdout.write(content);
+  }
+
+
+  // Usage information comes in the final chunk
+  if (chunk.usage) {
+    console.log("\nReasoning tokens:", chunk.usage.completionTokensDetails?.reasoningTokens);
+  }
+}
+
     
-    if (!answer) {
-      console.log('ai threw error ! ',  answer);
+    if (!response) {
+      console.log('ai no response error ! ',  response);
       throw new Error('AI returned empty response');
     }
-  console.log('the message ',  answer);
-  return answer
+  console.log('the message ',  response);
+  return response
 }

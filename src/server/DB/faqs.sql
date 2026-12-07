@@ -2,15 +2,15 @@
 -- DROP TABLE IF EXISTS faq_questions;
 
 -- Create faq_questions table with AUTOINCREMENT
--- CREATE TABLE faq_questions (
---     id INTEGER PRIMARY KEY AUTOINCREMENT,
---     question_dari TEXT NOT NULL,
---     question_english TEXT NOT NULL,
---     answer TEXT NOT NULL,
---     category TEXT NOT NULL,
---     tags TEXT NOT NULL,
---     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
--- );
+CREATE TABLE IF NOT EXISTS faq_questions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    question_dari TEXT NOT NULL,
+    question_english TEXT NOT NULL,
+    answer TEXT NOT NULL,
+    category TEXT NOT NULL,
+    tags TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
 
 -- DELETE FROM faq_questions;
 
