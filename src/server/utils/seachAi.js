@@ -5,12 +5,7 @@ import { openrouter } from "./openRouterConfig.js";
  const stream = await openrouter.chat.send({
   chatRequest: {
     model: model,
-    messages: [
-      {
-        role: role,
-        content: content
-      }
-    ],
+    messages: [{ role: role,content: content}],
     stream: true
   }
 });

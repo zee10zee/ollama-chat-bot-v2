@@ -1,6 +1,7 @@
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import { McpServer } from "@modelcontextprotocol/server";
 import { registerSysErrorMessages } from '../tools/registerSysErrorMessages.js';
+import { registerGeneralSystemInfo } from '../tools/systemGeneralInfo.js';
 
 
 export function createServer(){
@@ -8,6 +9,7 @@ export function createServer(){
 
     // registered tools
     registerSysErrorMessages(server);
+    registerGeneralSystemInfo(server)
     return server;
 }
 

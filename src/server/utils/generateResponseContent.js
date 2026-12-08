@@ -4,25 +4,44 @@ import { useAiWith } from "./seachAi.js"
 let currentModel = "nvidia/nemotron-3-ultra-550b-a55b:free"
 
 const generateResponseContent = 
-(question,errorMesssagesJson,systemInfoAnswers,
-  loc_tas_codes,conversation, askedLang)=>{
+(
+  question,
+  selectedLang, 
+  {
+    conversation, 
+    errorMessagesJson, 
+    systemInfoAnswers, 
+    locationJson,
+    tasnifJson, 
+    ...others
+  }
+)=>{
+
+   console.log('should translate in ', selectedLang)
+
+const safe = (v)=> v === null ? "N/A" : JSON.stringify(v, null, 2) 
+
 return `You are a payroll system expert for Ministry of Finance.
 
 USER QUESTION: "${question}"
 
-ANSWER STRICTLY BASED ON THESE INFORMATIONS WITH NO SELF INFO: in this ${askedLang} language.
+ANSWER STRICTLY BASED ON THESE INFORMATIONS WITH NO SELF INFO: in ${selectedLang} language.
 
 1. ERROR/ISSUE:
-${JSON.stringify(errorMesssagesJson, null, 2)}
+${safe(errorMessagesJson)}
 
 2. SYSTEM/MENU DATABASE:
-${JSON.stringify(systemInfoAnswers, null, 2)}
+${safe(systemInfoAnswers)}
 
-3. CODE/LOCATION DATABASE (for codes, tasneef, districts, provinces): if three options check the question and the choose the best possible one otherwise say not found 
+3. CODE/TASNEEF DATABASE (for tasneef/object codes): if three options check the question and the choose the best possible one otherwise say not found 
    
-${JSON.stringify(loc_tas_codes, null, 2)}
+${safe(tasnifJson)}
 
-4: PREVOUS CHAT HISTORY: ${JSON.stringify(conversation, null, 2)}
+4. CODE/LOCATION DATABASE (for districts and provinces codes): if three options check the question and the choose the best possible one otherwise say not found 
+   
+${safe(locationJson)}
+
+6: PREVOUS CHAT HISTORY: ${safe(conversation)}
 
 INSTRUCTIONS:
 
@@ -46,22 +65,17 @@ NOW ANSWER:`
 
 
 export const generateAiResponse = async(
-  question, 
-  askedLang, 
-  conversation,
-  errorMesssagesJson, 
-  // systemInfoAnswers, 
-  // loc_tas_codes,
+  {question, 
+  selectedLang, 
+   ...sources
+  }
 )=>{
 
     const content = 
     generateResponseContent(
       question, 
-      conversation,
-      errorMesssagesJson,
-      askedLang 
-      // systemInfoAnswers,
-      // loc_tas_codes,
+      selectedLang,
+      sources
     )
     
     try{

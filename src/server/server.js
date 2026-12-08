@@ -11,12 +11,12 @@ import { currentChatHistory } from "./utils/currentChats.js";
 import { closestAnswersForsystemGeneralInfo } from "./utils/systemInfoAnswers.js";
 import { generateAiResponse } from "./utils/generateResponseContent.js";
 import { createMessage } from "./utils/createNewMessage.js";
-import { searchSystemErrorMessages } from "./utils/searchSystemErrorMessages.js";
 import { createNewConversation } from "./utils/newConversation.js";
 import { getDetailedDataForQuestion } from "./utils/detailedData.js";
 import {Server} from "socket.io";
 import http from "http";
-import { callErrorMessages } from "./mcp/tools/callErrorMessages.js"
+import { callErrorMessages } from "./mcp/client/resources/callErrorMessages.js"
+import { callSystemGeneralInfo } from "./mcp/client/resources/callSystemGeneralInfo.js"
 
 // routes
 
@@ -88,56 +88,49 @@ app.get('/', (req,res)=>{
 })
 
 app.post('/api/submitQuestion', async(req,res)=>{
-let cleanAnswer;
     const {question} = req.body.questionData
     const {selectedLang} = req.body.questionData
     let conversation_id = parseInt(req.query.conversation_id)
      
-    const codes = [...tasnifJson, ...locationJson]
+     console.log(selectedLang, ' SELECTED LANGUAGE ');
 
-    createMessage(conversation_id, 'user', question)    
-      
-     const locationAndTasnifCodes = findBestMatch(question, codes)
-     const callResult = await callErrorMessages(question)
-     callErrorMessages(question).then(data => console.log("CALL TOOL RESULT OF ERRORS : ",data))
+    try {
+              
+      // define the sources
+      const sources = {
+        systemInfoAnswers : await callSystemGeneralInfo(question),
+        errorMessages : await callErrorMessages(question), // giving the mcp's result to AI
+        conversation : currentChatHistory(conversation_id), 
+        locationJson, 
+        tasnifJson,
+        knowledgeBase : await getDetailedDataForQuestion()
+      };
 
-  const sources = {
-    // errorMessages: searchSystemErrorMessages(question),  // Array of error objects
-    errorMessages : await callErrorMessages(question),
-    systemInfoAnswers: closestAnswersForsystemGeneralInfo(question),  // Array of system process objects  
-    locAndTasCodes :  locationAndTasnifCodes,
-    conversation : currentChatHistory(conversation_id), 
-    knowledgeBase : await getDetailedDataForQuestion()
-  };
-      const aiResponse = 
-      await generateAiResponse(question,selectedLang,
-        sources.errorMessages,
-        sources.systemInfoAnswers, 
-        // sources.locAndTasCodes,
-        // sources.conversation
+      // generate ai response
+      const aiResponse = await generateAiResponse(
+      {
+        question, selectedLang, ...sources
+      }
     )
 
-// 
-     cleanAnswer = aiResponse
-    // return console.log(cleanAnswer, ' the')
-      createMessage(conversation_id, 'AI', cleanAnswer)
-     console.log('ai answer = ', cleanAnswer)
+      // saving question and ai response message on DB after the responses is successful
+      createMessage(conversation_id, 'user', question) 
+      createMessage(conversation_id, 'AI', aiResponse)
 
-     if(cleanAnswer === null || cleanAnswer === undefined){
-         cleanAnswer = await generateAiResponse(question,selectedLang,
-          sources.errorMessages,
-          sources.systemInfoAnswers, 
-          sources.locAndTasCodes,
-          sources.conversation)
-     }
+      return res.json({
+          success : true,
+          answer :  aiResponse,
+          lang : selectedLang,
+          conversationId : conversation_id
+      })
 
-    return res.json({
-        success : true,
-        answer :  cleanAnswer,
-        lang : selectedLang,
-        conversationId : conversation_id
-    })
-  
+    } catch (error) {
+
+        return res.status(500).json({
+          success : false,
+          error : "Failure getting Ai response  : \n " + error.message  + "\n" + error.stack
+        })
+    }
 })
 
 // new conversation

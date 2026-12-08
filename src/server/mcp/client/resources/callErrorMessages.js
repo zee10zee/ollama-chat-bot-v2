@@ -1,4 +1,4 @@
-import { client } from "../client/mcp-client.js";
+import { client } from "../mcp-client.js";
 
 export async function callErrorMessages(q){
     const result = await client.callTool({ name: 'search_errorMessages', arguments: {q} });
@@ -14,5 +14,8 @@ export async function callErrorMessages(q){
 
     console.log(result, ' the result for calling the sysErrorMessages tool');
 
-    return result
+    return result.content
+                .filter(item => item.type === 'text')
+                .map(item => item.text)
+                .join('\n')
 }

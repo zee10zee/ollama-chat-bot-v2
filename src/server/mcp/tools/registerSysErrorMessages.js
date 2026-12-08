@@ -8,7 +8,6 @@ server.registerTool(
         description: `
         Search the TPMS knowledge base for relevant information.
         Supports Dari and English queries.
-        Returns the three most relevant matching records.
         `,
         inputSchema: z.object({
             q: z.string().min(2).describe(

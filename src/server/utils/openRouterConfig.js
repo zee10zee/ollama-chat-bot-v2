@@ -1,5 +1,5 @@
 
-import OpenAI from "openai";
+// import OpenAI from "openai";
 import { OpenRouter } from '@openrouter/sdk'
 import { configDotenv } from "dotenv";
 
