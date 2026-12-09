@@ -15,8 +15,8 @@ import { createNewConversation } from "./utils/newConversation.js";
 import { getDetailedDataForQuestion } from "./utils/detailedData.js";
 import {Server} from "socket.io";
 import http from "http";
-import { callErrorMessages } from "./mcp/client/resources/callErrorMessages.js"
-import { callSystemGeneralInfo } from "./mcp/client/resources/callSystemGeneralInfo.js"
+import { callErrorMessages } from "./mcp/client/calledTools/callErrorMessages.js"
+import { callSystemGeneralInfo } from "./mcp/client/calledTools/callSystemGeneralInfo.js"
 
 // routes
 

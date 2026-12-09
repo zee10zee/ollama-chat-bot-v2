@@ -79,9 +79,21 @@ export const generateAiResponse = async(
     )
     
     try{
-      const result = await useAiWith(currentModel, 'user', content)
 
-      console.log(result, 'result of the anaswer generation')
+      // now instead of the direct response from ai , we need to get the exact response from mcp server
+      const sysContent = `
+      You are a TPMS expert for the Ministry of Finance.
+
+      Answer in the language used by the user.
+
+      Use the available tools to retrieve TPMS information.
+      Do not invent system information.
+      If the tools cannot find the answer, say so clearly.
+    `
+
+      const result = await useAiWith(currentModel, "user", question,  "system", sysContent)
+
+       console.log(result, ' AI RESULT ANSEWER')
 
       return result;
     }catch(err){

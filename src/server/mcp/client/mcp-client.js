@@ -11,16 +11,21 @@ const transport = new StdioClientTransport({
 
 await client.connect(transport);
 
- const toolsResult = await client.listTools();
-    const tools = toolsResult.tools.map((tool) => {
+  const toolsResult = await client.listTools();
+  export const tools = toolsResult.tools.map((tool) => {
+
       return {
-        name: tool.name,
-        description: tool.description,
-        input_schema: tool.inputSchema,
+        type : "function",
+        function : {
+          name: tool.name,
+          description: tool.description,
+          parameters: tool.inputSchema,
+          
+        }
       };
     });
 
     console.log(
       "Connected to server with tools:",
-      tools.map(({ name }) => name)
+      "THE TOOLS ARRAY  : ", tools,
     );
