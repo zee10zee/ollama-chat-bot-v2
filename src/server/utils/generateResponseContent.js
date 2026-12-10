@@ -1,7 +1,8 @@
 
-import { useAiWith } from "./seachAi.js"
+import { getAiResult } from "./seachAi.js"
 
-let currentModel = "nvidia/nemotron-3-ultra-550b-a55b:free"
+// let currentModel = "nvidia/nemotron-3-ultra-550b-a55b:free"
+export const safe = (v)=> v === null ? "N/A" : JSON.stringify(v, null, 2) 
 
 const generateResponseContent = 
 (
@@ -19,13 +20,11 @@ const generateResponseContent =
 
    console.log('should translate in ', selectedLang)
 
-const safe = (v)=> v === null ? "N/A" : JSON.stringify(v, null, 2) 
 
 return `You are a payroll system expert for Ministry of Finance.
 
 USER QUESTION: "${question}"
 
-ANSWER STRICTLY BASED ON THESE INFORMATIONS WITH NO SELF INFO: in ${selectedLang} language.
 
 1. ERROR/ISSUE:
 ${safe(errorMessagesJson)}
@@ -44,6 +43,7 @@ ${safe(locationJson)}
 6: PREVOUS CHAT HISTORY: ${safe(conversation)}
 
 INSTRUCTIONS:
+ANSWER STRICTLY BASED ON THESE INFORMATIONS WITH NO SELF INFO: in ${selectedLang} language.
 
 1. CLASSIFY the question type:
    - Type A: Error/Problem (e.g., "چرا معاش دانلود نمیشه؟", "error during save")
@@ -70,13 +70,6 @@ export const generateAiResponse = async(
    ...sources
   }
 )=>{
-
-    const content = 
-    generateResponseContent(
-      question, 
-      selectedLang,
-      sources
-    )
     
     try{
 
@@ -91,9 +84,9 @@ export const generateAiResponse = async(
       If the tools cannot find the answer, say so clearly.
     `
 
-      const result = await useAiWith(currentModel, "user", question,  "system", sysContent)
+      const result = await getAiResult(currentModel,  question, sysContent, "user", "system")
 
-       console.log(result, ' AI RESULT ANSEWER')
+        console.log(result, ' AI RESULT ANSEWER')
 
       return result;
     }catch(err){

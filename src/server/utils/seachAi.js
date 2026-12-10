@@ -1,50 +1,34 @@
 import { callChosenToolData } from "../mcp/client/calledTools/callAiChoosenTool.js";
-import { client, tools } from "../mcp/client/mcp-client.js";
+import { tools } from "../mcp/client/mcp-client.js";
 import { openrouter } from "./openRouterConfig.js";
 
 
-async function useAiWith1(model, userRole, userContent, sysContent = "", sysRole = ""){
-  const messages = [
-  {
-    // role: "system",
-    role : sysRole,
-    content : sysContent
-    // content: `
-      // You are a TPMS expert for the Ministry of Finance.
+ export const getAiResult = async(model,  userContent, sysContent, userRole = "user", sysRole = "system")=> {
 
-      // Answer in the language used by the user.
+  // getting the selected tool by ai
+ const aiSelectedToolDefinition = await useAiWith(model, sysRole, sysContent, userRole, userContent)
 
-      // Use the available tools to retrieve TPMS information.
-      // Do not invent system information.
-      // If the tools cannot find the answer, say so clearly.
-    // `
-  },
-  {
-    role: userRole,
-    content : userContent
-    // content: question
-  }
-];
+//  getting choosen tools definitions
+ const {name, toolArgs} =  await orchestrateToolExecution(aiSelectedToolDefinition)
+ 
 
-return await openrouter.chat.send({
-  chatRequest: {
-    model,
-    messages,
-    tools: tools,
-    toolChoice: "auto",
-    stream: false
-  }
-});
+ if(!name || !toolArgs) {
+  return 'NO Tools selected for response !'
+ }
+ 
+//  calling chosen tools by mcp client
+const choosenToolsContentsJson =  await callChosenToolData(name, toolArgs)
+
+// getting the friendly response from ai by providing the answer tool in json // choosenToolResponse 
+  const friendlyTextResponse = await useAiWith(model, sysRole, sysContent = "turn this into plain brief and readable text", userRole, choosenToolsContentsJson)
+
+
+  return friendlyTextResponse.choices[0].message.content
 }
 
- export const useAiWith = async(model, question)=> {
 
-  
-
-
-//    let response = "";
-// for(const chunk of stream) {
-  const choosenTools = stream.choices[0]?.message.toolCalls
+  async function orchestrateToolExecution(stream){
+   const choosenTools = stream.choices[0]?.message.toolCalls
 
   if(choosenTools?.length > 0){
     for(const tool of choosenTools){
@@ -60,10 +44,38 @@ return await openrouter.chat.send({
          q: parsedArgs.q ?? parsedArgs.query,
        };
 
-      const result = await callChosenToolData(name, toolArgs)
-
-       console.log(result)
-      return result
+       return {name, toolArgs}
     }
   }
+
+  return 'NOo tools were choosen !!'
+  }
+
+  function getAiMessages(userRole = "", userContent = "",  sysRole, sysContent,){
+   const messages = [
+  {
+    role : sysRole,
+    content : sysContent
+  },
+  {
+    role: userRole,
+    content : userContent
+  }
+];
+return messages
+}
+
+async function useAiWith(model, sysRole, sysContent, userRole = "", userContent = ""){
+
+const aiMessages = getAiMessages(userRole, userContent, sysRole, sysContent);
+
+return await openrouter.chat.send({
+  chatRequest: {
+    model,
+    messages : aiMessages,
+    tools: tools,
+    toolChoice: "auto",
+    stream: false
+  }
+});
 }

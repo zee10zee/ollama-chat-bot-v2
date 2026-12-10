@@ -8,8 +8,6 @@ import findBestMatch from "./utils/bestAnswer.js";
 import cors from "cors"
 import { createWorker } from "tesseract.js";
 import { currentChatHistory } from "./utils/currentChats.js";
-import { closestAnswersForsystemGeneralInfo } from "./utils/systemInfoAnswers.js";
-import { generateAiResponse } from "./utils/generateResponseContent.js";
 import { createMessage } from "./utils/createNewMessage.js";
 import { createNewConversation } from "./utils/newConversation.js";
 import { getDetailedDataForQuestion } from "./utils/detailedData.js";
@@ -17,6 +15,8 @@ import {Server} from "socket.io";
 import http from "http";
 import { callErrorMessages } from "./mcp/client/calledTools/callErrorMessages.js"
 import { callSystemGeneralInfo } from "./mcp/client/calledTools/callSystemGeneralInfo.js"
+import { getAiResult } from "./utils/seachAi.js"
+import { safe } from "./utils/generateResponseContent.js"
 
 // routes
 
@@ -107,11 +107,25 @@ app.post('/api/submitQuestion', async(req,res)=>{
       };
 
       // generate ai response
-      const aiResponse = await generateAiResponse(
-      {
-        question, selectedLang, ...sources
-      }
-    )
+      // now instead of the direct response from ai , we need to get the exact response from mcp server
+      const sysContent = `
+      You are a TPMS expert for the Ministry of Finance.
+      INSTRUCTIONS:
+      ANSWER STRICTLY BASED ON THESE INFORMATIONS WITH NO SELF INFO in ${selectedLang} language.
+
+      PREVOUS CHAT HISTORY: ${safe(sources.conversation)}
+      THEN
+      Use the available tools to retrieve TPMS information.
+      Do not invent system information.
+      But before checking the tools if user asked for information about prevous chats like eg : "could you translat this " or "could you simply this "
+      this here might refer to the prevous response which is the latest in the database ${sources.conversation}
+      If the tools cannot find the answer, say so clearly.
+    `
+
+      const currentModel = process.env.OPENROUTER_MODEL
+      const aiResponse = await getAiResult(currentModel,  question, sysContent, "user", "system")
+
+     console.log('AI RESPONSE IN THE SERVER.JS ', aiResponse)
 
       // saving question and ai response message on DB after the responses is successful
       createMessage(conversation_id, 'user', question) 
